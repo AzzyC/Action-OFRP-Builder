@@ -113,6 +113,18 @@ jobs:
         repo sync -c --force-sync --no-clone-bundle --no-tags -j$(nproc)
       working-directory: ${{ steps.pwd.outputs.workspace-folder }}
 
+    - name: Cherry-pick Synthetic Password v4 support
+      run: |
+        /tmp/send_msg.sh "🔐 Applying Synthetic Password v4 support..."
+        cd ${{ steps.pwd.outputs.workspace-folder }}/${{ env.MANIFEST_BRANCH }}/system/vold
+
+        git config user.name "GitHub Actions"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+        git fetch --depth=2 https://gitlab.com/OrangeFox/system/vold.git ed212cd23e816676e3092de233613eaa53f8fe21
+        git cherry-pick FETCH_HEAD
+      working-directory: ${{ steps.pwd.outputs.workspace-folder }}
+
     - name: Get latest bootable/recovery commit
       id: recovery_commit
       run: |
