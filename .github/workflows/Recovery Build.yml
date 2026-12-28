@@ -250,11 +250,30 @@ jobs:
 
         # Monitor disk and memory usage during compilation
         (
-          while sleep 120; do
+          while true; do
             echo "=== Build resources: $(date -u '+%Y-%m-%d %H:%M:%S UTC') ==="
+
             df -h /
             free -h
+            uptime
             vmstat 1 2
+
+            echo "CPU Pressure:"
+            cat /proc/pressure/cpu
+
+            echo "Memory Pressure:"
+            cat /proc/pressure/memory
+
+            echo "I/O Pressure:"
+            cat /proc/pressure/io
+
+            echo "Highest memory usage:"
+            ps -eo pid,comm,%cpu,%mem,rss --sort=-rss | head -n 12
+
+            echo "Recent OOM events:"
+            sudo dmesg | grep -Ei 'out of memory|oom-kill|killed process' | tail -n 5 || true
+
+            sleep 30
           done
         ) &
         RESOURCE_MONITOR_PID=$!
