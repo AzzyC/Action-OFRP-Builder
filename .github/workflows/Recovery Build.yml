@@ -271,6 +271,15 @@ jobs:
             echo "Highest memory usage:"
             ps -eo pid,comm,%cpu,%mem,rss --sort=-rss | head -n 12
 
+            echo "Soong runtime environment:"
+            for pid in $(pgrep -x soong_build || true); do
+              echo "soong_build PID: $pid"
+              if [[ -r "/proc/$pid/environ" ]]; then
+                tr '\0' '\n' < "/proc/$pid/environ" |
+                  grep -E '^(GOGC|GOMEMLIMIT|GOMAXPROCS|GODEBUG)=' || true
+              fi
+            done
+
             echo "Recent OOM events:"
             sudo dmesg | grep -Ei 'out of memory|oom-kill|killed process' | tail -n 5 || true
 
