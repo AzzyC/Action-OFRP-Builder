@@ -170,6 +170,17 @@ jobs:
       with:
         swap-size-gb: 30
 
+    - name: Optimise swap priorities
+      run: |
+        if [[ -b /dev/zram0 ]]; then
+          sudo swapoff /dev/zram0
+          sudo swapon --priority 100 /dev/zram0
+        fi
+
+        echo "Swap configuration:"
+        swapon --show
+        sysctl vm.swappiness
+
     - name: Show system resources
       run: |
         /tmp/send_msg.sh "📊 Checking runner resources..."
