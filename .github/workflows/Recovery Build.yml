@@ -208,6 +208,14 @@ jobs:
         export GOMEMLIMIT=8GiB
         export GOMAXPROCS=2
 
+        echo "=== Soong environment configuration ==="
+
+        grep -RnE \
+          'GOGC|GOMEMLIMIT|GOMAXPROCS|GODEBUG|AvailableEnv|availableEnv|SOONG_UI_ENVIRONMENT_CONFIG' \
+          build/soong/ui/build \
+          build/soong/cmd/soong_build \
+          --include='*.go' || true
+
         if command -v ccache >/dev/null 2>&1; then
           export USE_CCACHE=1
           export CCACHE_EXEC="$(command -v ccache)"
@@ -269,6 +277,18 @@ jobs:
 
             echo "Highest memory usage:"
             ps -eo pid,comm,%cpu,%mem,rss --sort=-rss | head -n 12
+
+            echo "Soong runtime environment:"
+            for pid in $(pgrep -x soong_build || true); do
+              echo "soong_build PID: $pid"
+              if [[ -r "/proc/$pid/environ" ]]; then
+                tr '\0' '\n' < "/proc/$pid/environ" |
+                  grep -E '^(GOGC|GOMEMLIMIT|GOMAXPROCS|GODEBUG)=' ||
+                  echo "No Go runtime variables found."
+              else
+                echo "Unable to read process environment."
+              fi
+            done
 
             echo "Recent OOM events:"
             sudo dmesg | grep -Ei 'out of memory|oom-kill|killed process' | tail -n 5 || true
