@@ -204,8 +204,8 @@ jobs:
         export ALLOW_MISSING_DEPENDENCIES=true
 
         # Limit Go memory pressure during Soong bootstrap
-        export GOGC=40
-        export GOMEMLIMIT=11GiB
+        export GOGC=30
+        export GOMEMLIMIT=8GiB
         export GOMAXPROCS=2
 
         if command -v ccache >/dev/null 2>&1; then
