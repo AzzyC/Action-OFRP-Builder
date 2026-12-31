@@ -194,6 +194,28 @@ jobs:
         df -h
       working-directory: ${{ steps.pwd.outputs.workspace-folder }}
 
+    - name: Diagnose Soong runtime configuration
+      run: |
+        cd "${{ steps.pwd.outputs.workspace-folder }}/fox_${{ env.MANIFEST_BRANCH }}"
+
+        echo "=== Soong repository ==="
+        git -C build/soong remote -v
+        git -C build/soong log -1 --oneline
+
+        echo "=== Go runtime configuration ==="
+        grep -RnE \
+          'GOGC|GOMEMLIMIT|GOMAXPROCS|GODEBUG|SetGCPercent|SetMemoryLimit' \
+          build/soong build/blueprint \
+          --include='*.go' || true
+
+        echo "=== Soong environment configuration ==="
+        grep -RnE \
+          'AvailableEnv|availableEnv|SOONG_UI_ENVIRONMENT_CONFIG|bootstrapEnv|Clearenv|soong_build' \
+          build/soong/ui/build \
+          build/soong/cmd/soong_build \
+          build/blueprint/bootstrap \
+          --include='*.go' || true
+
     - name: Building recovery
       run: |
         /tmp/send_msg.sh "⚙️ Starting build for \`${{ env.DEVICE_NAME }}\`..."
