@@ -75,7 +75,7 @@ jobs:
       TELEGRAM_CHAT_ID: ${{ inputs.notification_mode == 'quiet' && '-1002917930475' || '-1001480977582' }}
       TZ: Europe/London
       USE_CCACHE: "1"
-      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_DIR: ${{ github.workspace }}/workspace/fox_${{ inputs.manifest_version }}/out/.ccache
       CCACHE_MAXSIZE: 4G
       CCACHE_COMPILERCHECK: content
 
@@ -114,14 +114,6 @@ jobs:
         curl -fL -O "https://gitlab.com/OrangeFox/misc/scripts/-/raw/master/setup/android_build_env.sh"
         sudo bash android_build_env.sh
       working-directory: ${{ steps.pwd.outputs.workspace-folder }}
-
-    - name: Restore compiler cache
-      id: ccache_restore
-      uses: actions/cache/restore@v4
-      with:
-        path: ${{ env.CCACHE_DIR }}
-        key: ${{ env.MANIFEST_BRANCH }}-peridot-ccache
-      continue-on-error: true
 
     - name: Install OpenJDK
       uses: actions/setup-java@v6
@@ -164,6 +156,14 @@ jobs:
         echo "Latest device tree commit: $LATEST_COMMIT"
         /tmp/send_msg.sh "🌲 Device tree: [${LATEST_COMMIT}](${{ env.DEVICE_TREE_URL }}/tree/$LATEST_COMMIT)"
       working-directory: ${{ steps.pwd.outputs.workspace-folder }}
+
+    - name: Restore compiler cache
+      id: ccache_restore
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ env.CCACHE_DIR }}
+        key: ${{ env.MANIFEST_BRANCH }}-peridot-ccache
+      continue-on-error: true
 
     - name: Set Swap Space
       uses: pierotofy/set-swap-space@master
