@@ -130,6 +130,14 @@ jobs:
         ./orangefox_sync.sh --branch ${{ env.MANIFEST_BRANCH }} --path ${{ steps.pwd.outputs.workspace-folder }}/fox_${{ env.MANIFEST_BRANCH }}
       working-directory: ${{ steps.pwd.outputs.workspace-folder }}
 
+    - name: Replace bootable/recovery
+      run: |
+        /tmp/send_msg.sh "🔁 Replacing bootable/recovery..."
+        cd ${{ steps.pwd.outputs.workspace-folder }}/fox_${{ env.MANIFEST_BRANCH }}
+        rm -rf bootable/recovery
+        git clone --depth=1 -b fox_16.0 https://gitlab.com/AzzyC/Recovery.git bootable/recovery
+      working-directory: ${{ steps.pwd.outputs.workspace-folder }}
+
     - name: Get latest bootable/recovery commit
       id: recovery_commit
       run: |
